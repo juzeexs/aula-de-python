@@ -68,6 +68,48 @@ MAP_LAYOUT = [
 ]
 
 # ─── ESTADO DO JOGO ───────────────────────────────────────────────────────────
+def tela_inicial():
+    choice = None
+
+    def start_game():
+        nonlocal choice
+        choice = "start"
+        root.destroy()
+
+    def exit_game():
+        nonlocal choice
+        choice = "exit"
+        root.destroy()
+
+    root = tk.Tk()
+    root.title("⚔  Cavernas de Maldrath")
+    root.configure(bg=BG)
+    root.resizable(False, False)
+    tk.Label(root, text="⚔  Cavernas de Maldrath", font=FONT_TITLE,
+             bg=BG, fg=GOLD_L).pack(padx=20, pady=(20,10))
+    tk.Label(root, text="Um RPG de Aventura e Combate em Python\n\n"
+                        "Explore as cavernas, derrote monstros e desafie o Rei Maldrath!\n\n"
+                        "Escolha uma opção:", font=FONT_BODY,
+             bg=BG, fg=TEXT, justify="center").pack(padx=20, pady=(0,20))
+
+    btn_frame = tk.Frame(root, bg=BG)
+    btn_frame.pack(pady=(0,20))
+
+    btn_start = tk.Button(btn_frame, text="🚀 Iniciar Jogo", command=start_game,
+                          font=FONT_BTN, bg=GREEN, fg=TEXT, relief="flat",
+                          activebackground=PANEL, activeforeground=GOLD_L,
+                          padx=20, pady=10, cursor="hand2")
+    btn_start.pack(side="left", padx=10)
+
+    btn_exit = tk.Button(btn_frame, text="❌ Sair", command=exit_game,
+                         font=FONT_BTN, bg=RED, fg=TEXT, relief="flat",
+                         activebackground=PANEL, activeforeground=GOLD_L,
+                         padx=20, pady=10, cursor="hand2")
+    btn_exit.pack(side="left", padx=10)
+
+    root.mainloop()
+    return choice
+
 def new_player():
     return {"hp":30,"maxHp":30,"mp":20,"maxMp":20,"xp":0,"xpNext":50,
             "level":1,"atk":5,"def":2,"mag":4,"gold":15,"pos":0}
@@ -366,9 +408,11 @@ class RPGApp(tk.Tk):
 
         elif state == "dead":
             btn("💀 Recomeçar", self._restart, "danger")
+            btn("🏠 Menu Principal", self._back_to_menu)
 
         elif state == "win":
             btn("🏆 Jogar Novamente", self._restart, "success")
+            btn("🏠 Menu Principal", self._back_to_menu)
 
     # ── Ações ─────────────────────────────────────────────────────────────────
     def _move_to(self, room_id):
@@ -559,7 +603,15 @@ class RPGApp(tk.Tk):
         self._log("Objetivo: Derrote o Rei Maldrath no Salão do Rei Morto!", "info")
         self._refresh()
 
+    def _back_to_menu(self):
+        self.quit()
+
 
 if __name__ == "__main__":
-    app = RPGApp()
-    app.mainloop()
+    while True:
+        choice = tela_inicial()
+        if choice == "start":
+            app = RPGApp()
+            app.mainloop()
+        elif choice == "exit":
+            break
